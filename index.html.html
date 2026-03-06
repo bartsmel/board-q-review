@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Board Question Review Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream:#f9f6f0; --warm-white:#fffdf9; --ink:#1c1814; --ink-mid:#4a3f35; --ink-light:#8a7d74;
+  --border:#ddd5ca; --accent:#c0471e; --accent-light:#f5e0d8;
+  --gold:#a07800; --gold-light:#f7edcc;
+  --green:#2a7a50; --green-light:#d4ede1;
+  --teal:#1b6b5f; --teal-light:#cde8e3;
+  --blue:#1d4e8a; --blue-light:#d5e4f5;
+  --shadow:0 2px 16px rgba(28,24,20,.10); --shadow-lg:0 8px 40px rgba(28,24,20,.14);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--ink);min-height:100vh}
+
+/* HEADER */
+.site-header{background:var(--ink);padding:1.4rem 2rem;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.site-header h1{font-family:'Lora',serif;font-size:clamp(1.1rem,2.5vw,1.5rem);color:var(--cream);font-weight:700}
+.site-header p{font-size:.75rem;color:#9a8e84;margin-top:.2rem}
+.back-btn{font-size:.75rem;color:#9a8e84;background:none;border:1px solid #3a3430;border-radius:999px;padding:.35rem .9rem;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif;white-space:nowrap;display:none}
+.back-btn:hover{border-color:var(--cream);color:var(--cream)}
+.back-btn.visible{display:block}
+
+/* PROGRESS */
+.progress-track{height:4px;background:#2e2824;position:relative}
+.progress-fill{height:100%;background:var(--accent);transition:width .5s cubic-bezier(.4,0,.2,1);width:0%}
+
+/* FLOW INDICATOR — shows current path */
+.flow-bar{background:var(--warm-white);border-bottom:1px solid var(--border);padding:.55rem 2rem;display:flex;align-items:center;gap:0;overflow-x:auto;min-height:2.6rem}
+.flow-step{display:flex;align-items:center;gap:0;flex-shrink:0}
+.flow-label{font-size:.72rem;font-weight:600;padding:.28rem .75rem;border-radius:999px;color:var(--ink-light);background:transparent;transition:all .25s;white-space:nowrap}
+.flow-label.done{color:var(--green);background:var(--green-light)}
+.flow-label.active{color:white;background:var(--ink)}
+.flow-label.upcoming{color:var(--ink-light)}
+.flow-sep{color:var(--border);font-size:.8rem;padding:0 .2rem;flex-shrink:0}
+
+/* CONTAINER */
+.container{max-width:760px;margin:0 auto;padding:2.2rem 1.5rem 5rem}
+
+/* SCREENS */
+.screen{display:none}
+.screen.active{display:block;animation:fadeUp .3s cubic-bezier(.4,0,.2,1)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── TRIAGE ── */
+.triage-intro{text-align:center;margin-bottom:2rem}
+.triage-intro .eyebrow{font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-light);margin-bottom:.6rem;font-weight:500}
+.triage-intro h2{font-family:'Lora',serif;font-size:clamp(1.5rem,3.5vw,2rem);font-weight:700;margin-bottom:.6rem}
+.triage-intro p{color:var(--ink-mid);font-size:.94rem;line-height:1.65;max-width:500px;margin:0 auto}
+.triage-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.triage-card{background:var(--warm-white);border:2px solid var(--border);border-radius:16px;padding:1.6rem 1.1rem 1.4rem;cursor:pointer;text-align:center;transition:all .22s cubic-bezier(.4,0,.2,1)}
+.triage-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg)}
+.triage-card.green:hover{border-color:var(--green)}
+.triage-card.gold:hover{border-color:var(--gold)}
+.triage-card.red:hover{border-color:var(--accent)}
+.card-icon{width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.35rem;margin:0 auto .85rem}
+.triage-card.green .card-icon{background:var(--green-light)}
+.triage-card.gold .card-icon{background:var(--gold-light)}
+.triage-card.red .card-icon{background:var(--accent-light)}
+.triage-card h3{font-family:'Lora',serif;font-size:1rem;font-weight:700;margin-bottom:.35rem}
+.triage-card.green h3{color:var(--green)}
+.triage-card.gold h3{color:var(--gold)}
+.triage-card.red h3{color:var(--accent)}
+.triage-card p{font-size:.8rem;color:var(--ink-mid);line-height:1.5}
+.card-path{margin-top:.85rem;font-size:.68rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;padding:.28rem .7rem;border-radius:999px;display:inline-block}
+.triage-card.green .card-path{background:var(--green-light);color:var(--green)}
+.triage-card.gold .card-path{background:var(--gold-light);color:var(--gold)}
+.triage-card.red .card-path{background:var(--accent-light);color:var(--accent)}
+
+/* ── SCREEN HEADER ── */
+.screen-hdr{display:flex;align-items:flex-start;gap:.9rem;margin-bottom:1.75rem;padding-bottom:1.4rem;border-bottom:1px solid var(--border)}
+.screen-icon{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;margin-top:.1rem}
+.screen-icon.green{background:var(--green-light)}
+.screen-icon.gold{background:var(--gold-light)}
+.screen-icon.red{background:var(--accent-light)}
+.screen-icon.teal{background:var(--teal-light)}
+.screen-icon.blue{background:var(--blue-light)}
+.screen-hdr-text h2{font-family:'Lora',serif;font-size:1.35rem;font-weight:700;line-height:1.25;margin-bottom:.25rem}
+.screen-hdr-text p{font-size:.88rem;color:var(--ink-mid);line-height:1.6;max-width:540px}
+
+/* ── STEP LIST ── */
+.steps-list{display:flex;flex-direction:column;gap:0}
+.step-item{display:flex;gap:0;position:relative}
+.step-item:not(:last-child)::before{content:'';position:absolute;left:18px;top:36px;width:2px;bottom:0;background:var(--border);z-index:0}
+.step-left{display:flex;flex-direction:column;align-items:center;padding-right:1rem;flex-shrink:0;position:relative;z-index:1}
+.step-num{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.82rem;font-weight:700;flex-shrink:0;border:2px solid var(--border);background:var(--warm-white);color:var(--ink-mid);transition:all .2s}
+.step-item.completed .step-num{background:var(--green);border-color:var(--green);color:white}
+.step-item.active .step-num.green{background:var(--green);border-color:var(--green);color:white}
+.step-item.active .step-num.gold{background:var(--gold);border-color:var(--gold);color:white}
+.step-item.active .step-num.red{background:var(--accent);border-color:var(--accent);color:white}
+.step-item.active .step-num.teal{background:var(--teal);border-color:var(--teal);color:white}
+.step-item.active .step-num.blue{background:var(--blue);border-color:var(--blue);color:white}
+.step-right{flex:1;padding-bottom:1.5rem}
+.step-card{background:var(--warm-white);border:1px solid var(--border);border-radius:12px;overflow:hidden;transition:box-shadow .2s}
+.step-item.active .step-card{box-shadow:var(--shadow)}
+.step-item.active .step-card.green{border-color:rgba(42,122,80,.3)}
+.step-item.active .step-card.gold{border-color:rgba(160,120,0,.3)}
+.step-item.active .step-card.red{border-color:rgba(192,71,30,.3)}
+.step-item.active .step-card.teal{border-color:rgba(27,107,95,.3)}
+.step-item.active .step-card.blue{border-color:rgba(29,78,138,.3)}
+.step-item.inactive .step-card{opacity:.42}
+.step-title-row{padding:.85rem 1.1rem;display:flex;align-items:center;justify-content:space-between;gap:.6rem}
+.step-title{font-weight:600;font-size:.92rem;flex:1}
+.step-item.completed .step-title{color:var(--ink-light);text-decoration:line-through;text-decoration-color:var(--border)}
+.step-tag{font-size:.65rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;padding:.18rem .55rem;border-radius:999px}
+.step-tag.green{background:var(--green-light);color:var(--green)}
+.step-tag.gold{background:var(--gold-light);color:var(--gold)}
+.step-tag.red{background:var(--accent-light);color:var(--accent)}
+.step-tag.teal{background:var(--teal-light);color:var(--teal)}
+.step-tag.blue{background:var(--blue-light);color:var(--blue)}
+.step-body{padding:0 1.1rem 1.1rem;border-top:1px solid var(--border);padding-top:.9rem;display:none}
+.step-item.active .step-body{display:block}
+.step-item.completed .step-body{display:none!important}
+.step-body p{font-size:.88rem;color:var(--ink-mid);line-height:1.65;margin-bottom:.7rem}
+.step-body p:last-of-type{margin-bottom:0}
+.tip-box{border-radius:8px;padding:.7rem .95rem;font-size:.82rem;line-height:1.55;margin-top:.85rem}
+.tip-box .tip-label{font-size:.65rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;display:block;margin-bottom:.28rem}
+.tip-box.green{background:var(--green-light);color:#1e5c3c}
+.tip-box.gold{background:var(--gold-light);color:#7a5c00}
+.tip-box.red{background:var(--accent-light);color:#952e0e}
+.tip-box.teal{background:var(--teal-light);color:#13524a}
+.tip-box.blue{background:var(--blue-light);color:#163a68}
+.prompt-list{list-style:none;margin-top:.75rem;display:flex;flex-direction:column;gap:.4rem}
+.prompt-list li{background:var(--cream);border-radius:7px;padding:.5rem .8rem;font-size:.82rem;color:var(--ink);line-height:1.5;border-left:3px solid var(--border);font-style:italic}
+.step-action{margin-top:.95rem;display:flex;justify-content:flex-end}
+.btn-next{font-family:'DM Sans',sans-serif;font-size:.83rem;font-weight:600;padding:.6rem 1.3rem;border-radius:999px;border:none;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:.4rem}
+.btn-next.green{background:var(--green);color:white}
+.btn-next.green:hover{background:#1f5c3c}
+.btn-next.gold{background:var(--gold);color:white}
+.btn-next.gold:hover{background:#7a5c00}
+.btn-next.red{background:var(--accent);color:white}
+.btn-next.red:hover{background:#952e0e}
+.btn-next.teal{background:var(--teal);color:white}
+.btn-next.teal:hover{background:#13524a}
+.btn-next.blue{background:var(--blue);color:white}
+.btn-next.blue:hover{background:#163a68}
+
+/* ── ERROR TYPE PICKER ── */
+.error-types{display:flex;flex-direction:column;gap:.65rem;margin-top:.75rem}
+.error-type-btn{background:var(--cream);border:2px solid var(--border);border-radius:10px;padding:.85rem 1rem;cursor:pointer;text-align:left;font-family:'DM Sans',sans-serif;transition:all .2s;display:flex;align-items:flex-start;gap:.75rem}
+.error-type-btn:hover{border-color:var(--teal);background:var(--teal-light)}
+.error-type-btn.selected{border-color:var(--teal);background:var(--teal-light)}
+.et-icon{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.95rem;flex-shrink:0;margin-top:.05rem}
+.et-icon.gap{background:var(--accent-light)}
+.et-icon.reasoning{background:var(--blue-light)}
+.et-icon.testtaking{background:var(--gold-light)}
+.et-text{}
+.et-title{font-size:.88rem;font-weight:600;color:var(--ink);margin-bottom:.2rem}
+.et-desc{font-size:.78rem;color:var(--ink-mid);line-height:1.45}
+.et-fix{font-size:.75rem;font-weight:600;color:var(--teal);margin-top:.3rem;display:none}
+.error-type-btn.selected .et-fix{display:block}
+
+/* ── SECTION DIVIDER (between major phases) ── */
+.phase-divider{margin:2rem 0 1.5rem;display:flex;align-items:center;gap:.9rem}
+.phase-divider .phase-label{font-size:.68rem;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-light);white-space:nowrap}
+.phase-divider::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* ── SPACED REVIEW TABLE & CARDS (inline) ── */
+.info-card{background:var(--warm-white);border:1px solid var(--border);border-radius:12px;padding:1.15rem 1.3rem;margin-bottom:1rem}
+.info-card h4{font-family:'Lora',serif;font-size:.97rem;font-weight:600;margin-bottom:.6rem;display:flex;align-items:center;gap:.45rem}
+.info-card p{font-size:.86rem;color:var(--ink-mid);line-height:1.62;margin-bottom:.55rem}
+.info-card p:last-child{margin-bottom:0}
+.sched-table{width:100%;border-collapse:collapse;font-size:.83rem;margin-top:.45rem;border-radius:8px;overflow:hidden;border:1px solid var(--border)}
+.sched-table th{background:var(--ink);color:var(--cream);padding:.5rem .85rem;text-align:left;font-weight:600;font-size:.7rem;letter-spacing:.07em;text-transform:uppercase}
+.sched-table td{padding:.5rem .85rem;border-bottom:1px solid var(--border);color:var(--ink-mid);line-height:1.42;font-size:.82rem}
+.sched-table tr:last-child td{border-bottom:none}
+.sched-table tr:nth-child(even) td{background:var(--cream)}
+.res-rows{margin-top:.6rem;display:flex;flex-direction:column;gap:.45rem}
+.res-row{display:flex;align-items:flex-start;gap:.55rem;font-size:.83rem;color:var(--ink-mid);line-height:1.5}
+.chip{font-size:.67rem;font-weight:600;padding:.2rem .6rem;border-radius:999px;flex-shrink:0;margin-top:.1rem}
+.chip.red{background:var(--accent-light);color:var(--accent)}
+.chip.teal{background:var(--teal-light);color:var(--teal)}
+.chip.blue{background:var(--blue-light);color:var(--blue)}
+.chip.gold{background:var(--gold-light);color:var(--gold)}
+.chip.green{background:var(--green-light);color:var(--green)}
+
+/* ── DONE SCREEN ── */
+.done-wrap{text-align:center;padding:3rem 1rem}
+.done-icon{width:68px;height:68px;border-radius:50%;background:var(--green-light);display:flex;align-items:center;justify-content:center;font-size:1.7rem;margin:0 auto 1.3rem}
+.done-wrap h2{font-family:'Lora',serif;font-size:1.6rem;font-weight:700;margin-bottom:.65rem}
+.done-wrap p{font-size:.93rem;color:var(--ink-mid);line-height:1.65;max-width:450px;margin:0 auto 1.75rem}
+.done-actions{display:flex;justify-content:center;gap:.7rem;flex-wrap:wrap}
+.btn-done{font-family:'DM Sans',sans-serif;font-size:.83rem;font-weight:600;padding:.65rem 1.3rem;border-radius:999px;cursor:pointer;transition:all .2s}
+.btn-done.primary{background:var(--ink);color:var(--cream);border:none}
+.btn-done.primary:hover{background:var(--ink-mid)}
+.btn-done.secondary{background:transparent;color:var(--ink-mid);border:2px solid var(--border)}
+.btn-done.secondary:hover{border-color:var(--ink-mid);color:var(--ink)}
+
+@media(max-width:600px){
+  .triage-cards{grid-template-columns:1fr}
+  .site-header{padding:1.1rem}
+  .container{padding:1.4rem 1rem 4rem}
+  .flow-bar{padding:.5rem 1rem}
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div>
+    <h1>Board Question Review</h1>
+    <p>COMLEX / USMLE step-by-step review guide</p>
+  </div>
+  <button class="back-btn" id="backBtn" onclick="goHome()">← Start over</button>
+</header>
+
+<div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+<!-- Flow path indicator -->
+<div class="flow-bar" id="flowBar">
+  <div class="flow-step"><span class="flow-label active" id="fl-triage">Triage</span></div>
+</div>
+
+<div class="container">
+
+<!-- ══════════ TRIAGE ══════════ -->
+<div id="screen-triage" class="screen active">
+  <div class="triage-intro">
+    <div class="eyebrow">After each practice question</div>
+    <h2>How did that question go?</h2>
+    <p>Choose your result. Each path walks you through a targeted review so every question becomes lasting knowledge.</p>
+  </div>
+  <div class="triage-cards">
+    <div class="triage-card green" onclick="startFlow('right')">
+      <div class="card-icon">✓</div>
+      <h3>Got It Right</h3>
+      <p>Confident and correct.</p>
+      <div class="card-path">2 steps · Quick check</div>
+    </div>
+    <div class="triage-card gold" onclick="startFlow('guessed')">
+      <div class="card-icon">⚡</div>
+      <h3>Lucky Guess or Wrong, but Close</h3>
+      <p>Guessed right, or wrong but narrowed it down to the right answer.</p>
+      <div class="card-path">7 steps · Find the crack</div>
+    </div>
+    <div class="triage-card red" onclick="startFlow('wrong')">
+      <div class="card-icon">✗</div>
+      <h3>Got It Wrong</h3>
+      <p>Incorrect answer selected.</p>
+      <div class="card-path">7 steps · Deep review</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ GOT IT RIGHT ══════════ -->
+<div id="screen-right" class="screen">
+  <div class="screen-hdr">
+    <div class="screen-icon green">✓</div>
+    <div class="screen-hdr-text">
+      <h2>Got It Right — Quick Confidence Check</h2>
+      <p>You don't need to linger here. A brief intentional review keeps knowledge sharp and builds fluency, not just familiarity.</p>
+    </div>
+  </div>
+  <div class="steps-list" id="steps-right">
+
+    <div class="step-item active" data-step="0">
+      <div class="step-left"><div class="step-num green">1</div></div>
+      <div class="step-right"><div class="step-card green">
+        <div class="step-title-row"><div class="step-title">Read the educational objective</div><div class="step-tag green">Read</div></div>
+        <div class="step-body">
+          <p>Every question has a teaching point. Read it — even briefly — to confirm you understood what was being tested, not just what led you to the right answer.</p>
+          <div class="tip-box green"><span class="tip-label">Why this matters</span>Sometimes you get the right answer for the right reasons; sometimes you get lucky with partial understanding. The objective helps you tell the difference.</div>
+          <div class="step-action"><button class="btn-next green" onclick="nextStep('right',0)">Done →</button></div>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="step-item inactive" data-step="1">
+      <div class="step-left"><div class="step-num green">2</div></div>
+      <div class="step-right"><div class="step-card green">
+        <div class="step-title-row"><div class="step-title">Confirm your reasoning — then move on</div><div class="step-tag green">Reflect</div></div>
+        <div class="step-body">
+          <p>Ask: <em>Did I get this right for the right reasons?</em> If yes — trust yourself and keep moving. If something felt uncertain, make a brief mental note for next session. Your time is better spent on genuine gaps.</p>
+          <div class="step-action"><button class="btn-next green" onclick="finishFlow()">Complete — next question →</button></div>
+        </div>
+      </div></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════ LUCKY GUESS ══════════ -->
+<div id="screen-guessed" class="screen">
+  <div class="screen-hdr">
+    <div class="screen-icon gold">⚡</div>
+    <div class="screen-hdr-text">
+      <h2>Lucky Guess or Wrong, but Close — Find the Crack</h2>
+      <p>Whether you got it right by eliminating down to two, or wrong but were genuinely between good options — there's a small but specific gap here worth finding. This path helps you close it without over-studying what you mostly already know.</p>
+    </div>
+  </div>
+  <div class="steps-list" id="steps-guessed">
+
+    <!-- PHASE 1: ERROR ANALYSIS -->
+    <div class="step-item active" data-step="0">
+      <div class="step-left"><div class="step-num teal">1</div></div>
+      <div class="step-right"><div class="step-card teal">
+        <div class="step-title-row"><div class="step-title">Identify your error type before reading the explanation</div><div class="step-tag teal">Error Analysis</div></div>
+        <div class="step-body">
+          <p>Before looking at the explanation, pick what best describes your uncertainty on this question:</p>
+          <div class="error-types">
+            <button class="error-type-btn" onclick="selectError(this,'guessed')">
+              <div class="et-icon gap">🧠</div>
+              <div class="et-text">
+                <div class="et-title">Knowledge Gap / Crack</div>
+                <div class="et-desc">"I didn't know this" or "I was fuzzy on the details."</div>
+                <div class="et-fix">→ Fix: After reading the explanation, go to a primary resource and understand the framework — not just the fact.</div>
+              </div>
+            </button>
+            <button class="error-type-btn" onclick="selectError(this,'guessed')">
+              <div class="et-icon reasoning">💡</div>
+              <div class="et-text">
+                <div class="et-title">Reasoning / Application Error</div>
+                <div class="et-desc">"I knew the material but applied it wrong" or "I second-guessed myself."</div>
+                <div class="et-fix">→ Fix: Trace where your logic derailed. A comparison note (e.g., Crohn's vs. UC) is often more valuable than re-reading either topic.</div>
+              </div>
+            </button>
+            <button class="error-type-btn" onclick="selectError(this,'guessed')">
+              <div class="et-icon testtaking">🎯</div>
+              <div class="et-text">
+                <div class="et-title">Test-Taking / Strategy Issue</div>
+                <div class="et-desc">"I misread the question" or "time pressure affected me."</div>
+                <div class="et-fix">→ Fix: This is a strategy issue, not a content issue. Review test-taking habits: circle negatives, commit to first instinct, build pacing stamina.</div>
+              </div>
+            </button>
+          </div>
+          <div class="step-action"><button class="btn-next teal" id="btn-guessed-0" onclick="nextStep('guessed',0)" disabled style="opacity:.4;cursor:not-allowed">Select an error type to continue →</button></div>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- PHASE 2: CONTENT REVIEW -->
+    <div class="step-item inactive" data-step="1">
+      <div class="step-left"><div class="step-num gold">2</div></div>
+      <div class="step-right"><div class="step-card gold">
+        <div class="step-title-row"><div class="step-title">Read the explanation — now find the missing piece</div><div class="step-tag gold">Read</div></div>
+        <div class="step-body">
+          <p>Read the full explanation with your error type in mind. You're looking for the specific detail or reasoning step that would have made you <em>confident</em>, not just correct.</p>
+          <div class="tip-box gold"><span class="tip-label">Knowledge crack vs. knowledge gap</span>A <strong>crack</strong> means you know the topic but are fuzzy on a detail — reinforce it. A <strong>gap</strong> means the concept is largely unfamiliar — rebuild it with a primary resource.</div>
+          <div class="step-action"><button class="btn-next gold" onclick="nextStep('guessed',1)">Identified the missing piece →</button></div>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="step-item inactive" data-step="2">
+      <div class="step-left"><div class="step-num gold">3</div></div>
+      <div class="step-right"><div class="step-card gold">
+        <div class="step-title-row"><div class="step-title">Summarize in your own words</div><div class="step-tag gold">Active Recall</div></div>
+        <div class="step-body">
+          <p>In 1–2 sentences, explain why the right answer is right — in your own words. Your brain remembers what it has to <em>generate</em>, not what it passively reads.</p>
+          <ul class="prompt-list">
+            <li>The correct answer is ___ because ___.</li>
+            <li>The key feature that distinguishes this is ___.</li>
+          </ul>
+          <div class="step-action"><button class="btn-next gold" onclick="nextStep('guessed',2)">Summarized →</button></div>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="step-item inactive" data-step="3">
+      <div class="step-left"><div class="step-num gold">4</div></div>
+      <div class="step-right"><div class="step-card gold">
+        <div class="step-title-row"><div class="step-title">Record the missing detail</div><div class="step-tag gold">Record</div></div>
+        <div class="step-body">
+          <p>Write the specific detail in First Aid, a notebook, or a flashcard. Be targeted — not "review murmurs" but the exact distinguishing fact that tripped you up.</p>
+          <div class="tip-box gold"><span class="tip-label">Example</span>"MR → holosystolic murmur radiating to axilla, louder with handgrip." Log: Topic | Error type | Key pearl.</div>
+          <div class="step-action"><button class="btn-next gold" onclick="nextStep('guessed',3)">Recorded →</button></div>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- PHASE 3: RESOURCES -->
+    <div class="step-item inactive" data-step="4">
+      <div class="step-left"><div class="step-num blue">5</div></div>
+      <div class="step-right"><div class="step-card blue">
+        <div class="step-title-row"><div class="step-title">Use the right resource to close the crack</div><div class="step-tag blue">Resources</div></div>
+        <div class="step-body">
+          <p>Since you were close, you likely only need to look up one targeted detail — not re-read an entire section. Match the resource to what was missing:</p>
+          <div class="res-rows">
+            <div class="res-row"><div class="chip red">First Aid</div>Annotate the specific distinguishing fact — mark with ★ so it stands out on your next pass</div>
+            <div class="res-row"><div class="chip teal">Pathoma</div>Use when the mechanism was what tripped you up — understanding <em>why</em> resolves the crack better than memorizing the fact</div>
+            <div class="res-row"><div class="chip blue">Sketchy</div>Use when it's a list item you keep mixing up — visual anchoring helps here more than re-reading</div>
+            <div class="res-row"><div class="chip gold">Anki</div>Add a single card with your 1–2 sentence summary — self-made cards for close calls are especially sticky</div>
+          </div>
+          <div class="tip-box gold" style="margin-top:.85rem"><span class="tip-label">Keep it targeted</span>You were close — resist the urge to spiral into a full topic review. Find the one missing piece, close it, and move on.</div>
+          <div class="step-action"><button class="btn-next blue" onclick="nextStep('guessed',4)">Done with resources →</button></div>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- PHASE 4: SPACED REVIEW -->
+    <div class="step-item inactive" data-step="5">
+      <div class="step-left"><div class="step-num blue">6</div></div>
+      <div class="step-right"><div class="step-card blue">
+        <div class="step-title-row"><div class="step-title">Schedule your next review of this concept</div><div class="step-tag blue">Spaced Review</div></div>
+        <div class="step-body">
+          <p>One review isn't enough. Reviewing at the right intervals is what moves knowledge into long-term memory — especially for items you were uncertain about.</p>
+          <table class="sched-table">
+            <tr><th>When</th><th>What to do</th></tr>
+            <tr><td><strong>Tomorrow</strong></td><td>Recall your summary without looking — if you can't, revisit</td></tr>
+            <tr><td><strong>3–5 days</strong></td><td>Quiz yourself from scratch before checking notes</td></tr>
+            <tr><td><strong>1–2 weeks</strong></td><td>Anki surfaces it automatically, or scan your mistake log</td></tr>
+            <tr><td><strong>Pre-exam</strong></td><td>Final pass through all flagged / uncertain items</td></tr>
+          </table>
+          <div class="tip-box blue" style="margin-top:.85rem"><span class="tip-label">Low-effort habit</span>Spend 5–10 minutes at the <em>start</em> of each session reading recent mistake log entries before opening new questions.</div>
+          <div class="step-action"><button class="btn-next blue" onclick="finishFlow()">Noted — complete this question →</button></div>
+        </div>
+      </div></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════ GOT IT WRONG ══════════ -->
+<div id="screen-wrong" class="screen">
+  <div class="screen-hdr">
+    <div class="screen-icon red">✗</div>
+    <div class="screen-hdr-text">
+      <h2>Got It Wrong — Deep Review</h2>
+      <p>Getting a question wrong is a gift — it shows you exactly where to focus. The goal isn't to feel bad; it's to get curious and then get busy.</p>
+    </div>
+  </div>
+  <div class="steps-list" id="steps-wrong">
+
+    <!-- PHASE 1: ERROR ANALYSIS — first, before reading -->
+    <div class="step-item active" data-step="0">
+      <div class="step-left"><div class="step-num teal">1</div></div>
+      <div class="step-right"><div class="step-card teal">
+        <div class="step-title-row"><div class="step-title">Classify your error — before reading the explanation</div><div class="step-tag teal">Error Analysis</div></div>
+        <div class="step-body">
+          <p>Think through why you chose what you chose. Then pick the error type that best describes what happened:</p>
+          <div class="error-types">
+            <button class="error-type-btn" onclick="selectError(this,'wrong')">
+              <div class="et-icon gap">🧠</div>
+              <div class="et-text">
+                <div class="et-title">Knowledge Gap</div>
+                <div class="et-desc">"I didn't know this" — the topic was largely unfamiliar.</div>
+                <div class="et-fix">→ Fix: After reviewing the explanation, go to a primary resource to understand the surrounding framework, not just the isolated fact.</div>
+              </div>
+            </button>
+            <button class="error-type-btn" onclick="selectError(this,'wrong')">
+              <div class="et-icon reasoning">💡</div>
+              <div class="et-text">
+                <div class="et-title">Reasoning / Application Error</div>
+                <div class="et-desc">"I knew the content but applied it wrong" or "I confused this with something else."</div>
+                <div class="et-fix">→ Fix: Trace your logic — where did it derail? Make a comparison note to distinguish the two concepts you conflated.</div>
+              </div>
+            </button>
+            <button class="error-type-btn" onclick="selectError(this,'wrong')">
+              <div class="et-icon testtaking">🎯</div>
+              <div class="et-text">
+                <div class="et-title">Test-Taking / Strategy Issue</div>
+                <div class="et-desc">"I misread NOT/EXCEPT" or "I changed a correct answer" or "time pressure."</div>
+                <div class="et-fix">→ Fix: Circle negatives in every question. Commit to first instinct unless you have a specific reason to change. Build pacing with timed blocks.</div>
+              </div>
+            </button>
+          </div>
+          <div class="step-action"><button class="btn-next teal" id="btn-wrong-0" onclick="nextStep('wrong',0)" disabled style="opacity:.4;cursor:not-allowed">Select an error type to continue →</button></div>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- PHASE 2: CONTENT REVIEW -->
+    <div class="step-item inactive" data-step="1">
+      <div class="step-left"><div class="step-num red">2</div></div>
+      <div class="step-right"><div class="step-card red">
+        <div class="step-title-row"><div class="step-title">Re-read the stem carefully</div><div class="step-tag red">Re-read</div></div>
+        <div class="step-body">
+          <p>Read the question stem again before looking at the explanation. Did you miss a qualifier, misread the task, or overlook a key detail?</p>
+          <p>Check specifically: patient age / sex / setting, time course (acute vs. chronic), and what the question is actually asking — diagnosis, next step, or mechanism?</p>
+          <div class="step-action"><button class="btn-next red" onclick="nextStep('wrong',1)">Reviewed stem →</button></div>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="step-item inactive" data-step="2">
+      <div class="step-left"><div class="step-num red">3</div></div>
+      <div class="step-right"><div class="step-card red">
+        <div class="step-title-row"><div class="step-title">Read the explanation — guided by your error type</div><div class="step-tag red">Read</div></div>
+        <div class="step-body">
+          <p>Now read the full explanation. Keep your error type in mind — you're not just reading to know the right answer, you're reading to understand <em>why your reasoning broke down</em>.</p>
+          <div class="tip-box red"><span class="tip-label">Knowledge gap?</span>Don't just re-read the explanation. After this, look it up in a primary resource to understand the surrounding framework. Understanding how the piece fits the bigger picture is what makes knowledge sticky.</div>
+          <div class="step-action"><button class="btn-next red" onclick="nextStep('wrong',2)">Read and understood →</button></div>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="step-item inactive" data-step="3">
+      <div class="step-left"><div class="step-num red">4</div></div>
+      <div class="step-right"><div class="step-card red">
+        <div class="step-title-row"><div class="step-title">Summarize in your own words</div><div class="step-tag red">Active Recall</div></div>
+        <div class="step-body">
+          <p>Write it out. Your brain remembers what it has to generate — not what it passively reads.</p>
+          <ul class="prompt-list">
+            <li>I chose ___ because ___. This was wrong because ___.</li>
+            <li>The correct answer is ___ because ___. The key distinguishing feature was ___.</li>
+          </ul>
+          <div class="step-action"><button class="btn-next red" onclick="nextStep('wrong',3)">Written →</button></div>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="step-item inactive" data-step="4">
+      <div class="step-left"><div class="step-num red">5</div></div>
+      <div class="step-right"><div class="step-card red">
+        <div class="step-title-row"><div class="step-title">Record in your mistake log</div><div class="step-tag red">Record</div></div>
+        <div class="step-body">
+          <p>Add this to your active review materials — a flashcard, First Aid annotation, or mistake log. Getting it wrong once is learning; forgetting it and getting it wrong again is wasted effort.</p>
+          <div class="tip-box red"><span class="tip-label">What to record</span>Topic | Error type: [Gap / Reasoning / Strategy] | Key distinguishing pearl | Clinical trigger for next time.</div>
+          <div class="step-action"><button class="btn-next red" onclick="nextStep('wrong',4)">Recorded →</button></div>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- PHASE 3: RESOURCES -->
+    <div class="step-item inactive" data-step="5">
+      <div class="step-left"><div class="step-num blue">6</div></div>
+      <div class="step-right"><div class="step-card blue">
+        <div class="step-title-row"><div class="step-title">Use the right resource for this error</div><div class="step-tag blue">Resources</div></div>
+        <div class="step-body">
+          <p>Match your resource to your error type — going to the wrong resource wastes time.</p>
+          <div class="res-rows">
+            <div class="res-row"><div class="chip red">First Aid</div>Annotate for knowledge gaps — mark with ★ or Q in margins; become your exam-day reference</div>
+            <div class="res-row"><div class="chip teal">Pathoma</div>Use when pathophysiology <em>framework</em> is unclear — not just for isolated facts</div>
+            <div class="res-row"><div class="chip blue">Sketchy</div>Use when recall is failing for lists (drugs, organisms, mechanisms) — visual encoding sticks</div>
+            <div class="res-row"><div class="chip gold">Anki</div>Make cards from your own 1–2 sentence summaries — self-made cards are stickier than pre-made decks</div>
+          </div>
+          <div class="tip-box blue" style="margin-top:.85rem"><span class="tip-label">Limit the deep dive</span>Spend no more than 2–3 min per resource lookup during question review. Note what needs deeper study and return to it in a dedicated block — don't let one question derail your session.</div>
+          <div class="step-action"><button class="btn-next blue" onclick="nextStep('wrong',5)">Done with resources →</button></div>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- PHASE 4: SPACED REVIEW -->
+    <div class="step-item inactive" data-step="6">
+      <div class="step-left"><div class="step-num blue">7</div></div>
+      <div class="step-right"><div class="step-card blue">
+        <div class="step-title-row"><div class="step-title">Set your spaced review schedule</div><div class="step-tag blue">Spaced Review</div></div>
+        <div class="step-body">
+          <p>One review isn't enough. The <strong>spacing effect</strong> shows that reviewing at increasing intervals is far more effective than massed review. Review when you're <em>just about to forget it</em> — that's when memory consolidation is strongest.</p>
+          <table class="sched-table">
+            <tr><th>When</th><th>What to do</th></tr>
+            <tr><td><strong>Same day</strong></td><td>Full review: classify, summarize, record (you're doing this now ✓)</td></tr>
+            <tr><td><strong>Tomorrow</strong></td><td>Recall your summary without looking — if you can't, revisit</td></tr>
+            <tr><td><strong>3–5 days</strong></td><td>Quiz yourself from scratch before checking notes</td></tr>
+            <tr><td><strong>1–2 weeks</strong></td><td>Anki surfaces automatically; or scan your mistake log</td></tr>
+            <tr><td><strong>Pre-exam</strong></td><td>Final pass through all flagged / wrong items</td></tr>
+          </table>
+          <div class="tip-box blue" style="margin-top:.85rem"><span class="tip-label">Daily habit</span>Start each session with 5–10 min re-reading recent mistake log entries before opening new questions. Low effort, high return.</div>
+          <div class="step-action"><button class="btn-next blue" onclick="finishFlow()">All done — next question →</button></div>
+        </div>
+      </div></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════ DONE ══════════ -->
+<div id="screen-done" class="screen">
+  <div class="done-wrap">
+    <div class="done-icon">🎯</div>
+    <h2>Question reviewed.</h2>
+    <p>You've done the work that most students skip. Every question reviewed this carefully is a concept more likely to stick on exam day.</p>
+    <div class="done-actions">
+      <button class="btn-done primary" onclick="goHome()">Review another question</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- end container -->
+
+<script>
+// ── Flow path config ──
+const FLOWS = {
+  right:   { label:'Got It Right',     color:'green', steps:2 },
+  guessed: { label:'Close / Unsure',   color:'gold',  steps:6 },
+  wrong:   { label:'Got It Wrong',     color:'red',   steps:7 }
+};
+
+// Phase labels per flow — used in flow bar
+const PHASES = {
+  right:   [{from:0,label:'Read & Reflect'}],
+  guessed: [{from:0,label:'Error Analysis'},{from:1,label:'Content Review'},{from:4,label:'Resources'},{from:5,label:'Spaced Review'}],
+  wrong:   [{from:0,label:'Error Analysis'},{from:1,label:'Content Review'},{from:5,label:'Resources'},{from:6,label:'Spaced Review'}]
+};
+
+// Progress % per step
+const PROGRESS = {
+  right:   [20,80,100],
+  guessed: [15,35,55,70,85,100],
+  wrong:   [10,25,40,55,68,80,90,100]
+};
+
+let currentFlow = null;
+let currentStepIndex = 0;
+
+function buildFlowBar(flow, stepIdx) {
+  const bar = document.getElementById('flowBar');
+  if (!flow) {
+    bar.innerHTML = '<div class="flow-step"><span class="flow-label active">Triage</span></div>';
+    return;
+  }
+  const phases = PHASES[flow];
+  let html = '<div class="flow-step"><span class="flow-label done">Triage</span></div>';
+  html += '<span class="flow-sep">›</span>';
+  // Label for the flow
+  const f = FLOWS[flow];
+  html += `<div class="flow-step"><span class="flow-label done" style="background:var(--${f.color}-light);color:var(--${f.color})">${f.label}</span></div>`;
+  // Phases
+  phases.forEach((ph, i) => {
+    const nextFrom = phases[i+1] ? phases[i+1].from : 9999;
+    const isDone = stepIdx >= nextFrom;
+    const isActive = stepIdx >= ph.from && stepIdx < nextFrom;
+    const cls = isDone ? 'done' : isActive ? 'active' : 'upcoming';
+    html += `<span class="flow-sep">›</span><div class="flow-step"><span class="flow-label ${cls}">${ph.label}</span></div>`;
+  });
+  if (stepIdx >= f.steps) {
+    html += '<span class="flow-sep">›</span><div class="flow-step"><span class="flow-label done" style="background:var(--green-light);color:var(--green)">Complete ✓</span></div>';
+  }
+  bar.innerHTML = html;
+}
+
+function setProgress(pct) {
+  document.getElementById('progressFill').style.width = pct + '%';
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function startFlow(type) {
+  currentFlow = type;
+  currentStepIndex = 0;
+  const screenMap = {right:'screen-right',guessed:'screen-guessed',wrong:'screen-wrong'};
+  resetSteps(type);
+  showScreen(screenMap[type]);
+  document.getElementById('backBtn').classList.add('visible');
+  buildFlowBar(type, 0);
+  setProgress(PROGRESS[type][0]);
+}
+
+function resetSteps(flow) {
+  const c = document.getElementById('steps-'+flow);
+  if (!c) return;
+  c.querySelectorAll('.step-item').forEach((item,i)=>{
+    item.classList.remove('active','completed','inactive');
+    item.classList.add(i===0?'active':'inactive');
+    // Reset step numbers
+    const num = item.querySelector('.step-num');
+    num.textContent = i+1;
+  });
+  // Reset error type buttons
+  c.querySelectorAll('.error-type-btn').forEach(b=>b.classList.remove('selected'));
+  // Reset next button
+  const btn = document.getElementById('btn-'+flow+'-0');
+  if (btn) { btn.disabled=true; btn.style.opacity='.4'; btn.style.cursor='not-allowed'; btn.textContent='Select an error type to continue →'; }
+}
+
+function nextStep(flow, idx) {
+  const c = document.getElementById('steps-'+flow);
+  const items = c.querySelectorAll('.step-item');
+  items[idx].classList.remove('active');
+  items[idx].classList.add('completed');
+  items[idx].querySelector('.step-num').textContent = '✓';
+  if (idx+1 < items.length) {
+    items[idx+1].classList.remove('inactive');
+    items[idx+1].classList.add('active');
+    setTimeout(()=>items[idx+1].scrollIntoView({behavior:'smooth',block:'start'}),120);
+  }
+  currentStepIndex = idx+1;
+  buildFlowBar(flow, currentStepIndex);
+  setProgress(PROGRESS[flow][Math.min(currentStepIndex, PROGRESS[flow].length-1)]);
+}
+
+function selectError(btn, flow) {
+  // Deselect others
+  btn.closest('.error-types').querySelectorAll('.error-type-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  // Enable next button
+  const nextBtn = document.getElementById('btn-'+flow+'-0');
+  if (nextBtn) {
+    nextBtn.disabled = false;
+    nextBtn.style.opacity = '1';
+    nextBtn.style.cursor = 'pointer';
+    nextBtn.textContent = 'Continue →';
+  }
+}
+
+function finishFlow() {
+  buildFlowBar(currentFlow, 99);
+  setProgress(100);
+  showScreen('screen-done');
+}
+
+function goHome() {
+  currentFlow = null;
+  currentStepIndex = 0;
+  ['right','guessed','wrong'].forEach(resetSteps);
+  document.getElementById('backBtn').classList.remove('visible');
+  buildFlowBar(null, 0);
+  setProgress(0);
+  showScreen('screen-triage');
+}
+</script>
+</body>
+</html>
